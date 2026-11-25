@@ -56,17 +56,19 @@ PERIODR:
         dw LTR
         dw LTHASH
         dw _ABS
+        dw HASHS
         dw _SIGN
         dw CRGT
         dw DROP
         dw RGT
         dw SPPLUS
         dw _PAD
-        dw _DISPLAY
+        dw DISPLAY
         dw SEMI
 
 
-        db 1,'`',0,0
+        ;db 1,'`',0,0
+        db 1,0x27,0,0
         dw LINK
 LINK = $-6
 TICK:   dw COLON
@@ -227,13 +229,14 @@ ADUMP:  dw COLON
         dw _DUP
         dw CHASH
         db 4
+        dw PERIODR
         dw APART
         dw APART
         dw WAIT
         dw CHASH
         db 0x10
         dw _PLUSLOOP
-        db 0xee
+        db 0xec
         dw DROP
         dw SEMI
 

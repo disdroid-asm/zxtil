@@ -389,11 +389,14 @@ STARHASH:
 
 _PLUSLOOP:
         dw $+2
-        push ix
-        pop hl
+;        push ix
+;        pop hl
+;        pop de
+;        ld a,e
+;        jp _LOOP_
         pop de
-        ld a,e
         jp _LOOP_
+
 
         db 1,'*',0,0 ; *
         dw LINK
@@ -543,24 +546,38 @@ _LEAVE: dw $+2
         jp (iy)
 
 _LOOP:  dw $+2
-        push ix
-        pop hl
-        ld a,1
-_LOOP_: add (hl)
-        ld (hl),a
-        inc hl
-        jr nc,LPAGE
-        inc (hl)
-LPAGE:  ld d,(hl)
-        inc hl
-        sub (hl)
-        ld a,d
-        inc hl
-        sbc (hl)
-        jp c,_WHILE_
+;        push ix
+;        pop hl
+;        ld a,1
+;_LOOP_: add (hl)
+;        ld (hl),a
+;        inc hl
+;        jr nc,LPAGE
+;        inc (hl)
+;LPAGE:  ld d,(hl)
+;        inc hl
+;        sub (hl)
+;        ld a,d
+;        inc hl
+;        sbc (hl)
+;        jp c,_WHILE_
+
+_LOOP_: ld l,(ix+0)
+        ld h,(ix+1)
+        add hl,de           ; index += increment
+        ld (ix+0),l
+        ld (ix+1),h
+        ld e,(ix+2)
+        ld d,(ix+3)         ; DE = limit
+        and a
+        sbc hl,de           ; carry set if index < limit
+        jp c,_WHILE_        ; not finished: branch back
+
         ld de,4
+
         add ix,de
         inc bc
+
         jp (iy)
 
 _SYS:   ;dw $+2
@@ -1602,10 +1619,20 @@ OVER:   dw $+2
         db 3,'P','A','D' ; PAD
         dw LINK
 LINK = $-6
-_PAD:  dw $+2
-        ; TODO pad
-        jp (iy)
-
+_PAD:   dw $+2
+        pop hl
+        sra h
+        rr l            ; count = value / 2
+        bit 7,h
+        jr nz,PADEND    ; negative: number wider than field
+PADLP:  ld a,h
+        or l
+        jr z,PADEND
+        ld a,0x20
+        call _ECHO      ; _ECHO preserves all registers
+        dec hl
+        jr PADLP
+PADEND: jp (iy)
 
         db 2,'R','>',0 ; R>
         dw LINK
