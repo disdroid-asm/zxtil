@@ -251,7 +251,7 @@ APART:  dw COLON
         dw CHASH
         db 0x80
         dw _OR
-        dw _ECHO
+        dw ECHO
         dw _SPACE
         dw ONEPLUS
         dw _CLOOP
@@ -441,7 +441,7 @@ DUMP:   dw COLON
         dw PART
         dw WAIT
         dw CHASH
-        db 10
+        db 0x10
         dw _PLUSLOOP
         db 0xec
         dw DROP

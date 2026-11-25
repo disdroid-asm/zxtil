@@ -550,11 +550,11 @@ _LOOP_: add (hl)
         ld (hl),a
         inc hl
         jr nc,LPAGE
-        inc hl
+        inc (hl)
 LPAGE:  ld d,(hl)
         inc hl
         sub (hl)
-        ld d,a
+        ld a,d
         inc hl
         sbc (hl)
         jp c,_WHILE_
