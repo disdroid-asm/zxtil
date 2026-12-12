@@ -48,6 +48,9 @@ ECHOCLR:
         ld a,0
         ld (CURSORY),a
         ld (CURSORX),a
+        di
+        call _CLEARSCRN
+        ei
         jr ECHODONE
 
 ; Newline
@@ -80,7 +83,7 @@ BSWRAP: ld a,31
         ld (CURSORX),a
         ld a,(CURSORY)
         and a
-        jr z,BSUP
+        jr nz,BSUP
         ld a,22
 BSUP:   dec a
         ld (CURSORY),a
