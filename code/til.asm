@@ -389,14 +389,8 @@ STARHASH:
 
 _PLUSLOOP:
         dw $+2
-;        push ix
-;        pop hl
-;        pop de
-;        ld a,e
-;        jp _LOOP_
         pop de
         jp _LOOP_
-
 
         db 1,'*',0,0 ; *
         dw LINK
@@ -546,22 +540,6 @@ _LEAVE: dw $+2
         jp (iy)
 
 _LOOP:  dw $+2
-;        push ix
-;        pop hl
-;        ld a,1
-;_LOOP_: add (hl)
-;        ld (hl),a
-;        inc hl
-;        jr nc,LPAGE
-;        inc (hl)
-;LPAGE:  ld d,(hl)
-;        inc hl
-;        sub (hl)
-;        ld a,d
-;        inc hl
-;        sbc (hl)
-;        jp c,_WHILE_
-
 _LOOP_: ld l,(ix+0)
         ld h,(ix+1)
         add hl,de           ; index += increment
@@ -1169,7 +1147,9 @@ CKNEXT: push hl
         dw LINK
 LINK = $-6
 _CLEAR: dw $+2
+        di
         call _CLEARSCRN
+        ei
         jp (iy)
 
         db 8,'C','O','M' ; COMPILER
@@ -1745,6 +1725,32 @@ LINK = $-6
 _NOP:   dw $+2
         jp (iy)
 
+        db 2,'I','N',0
+        dw LINK
+LINK = $-6
+_IN:    dw $+2
+        pop de
+        push bc
+        ld bc,de
+        in a,(c)
+        ld d,0
+        ld e,a
+        pop bc
+        push de
+        jp (iy)
+
+        db 3,'O','U','T'
+        dw LINK
+LINK = $-6
+_OUT:   dw $+2
+        pop hl
+        pop de
+        push bc
+        ld bc,hl
+        ld a,e
+        out (c),a
+        pop bc
+        jp (iy)
 
 LBLEN equ 128
 LINEDEL equ 0x07
