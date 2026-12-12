@@ -343,13 +343,16 @@ QRETURN:
 LINK = $-6
 TYPE:   dw $+2
         pop hl
-_TYPE:  ld e,(hl)
+_TYPE:  ld a,(hl)
+        and a
+        jr z,TEND
+        ld e,a
 TLOOP:  inc hl
         ld a,(hl)
         call _ECHO
         dec e
         jr nz,TLOOP
-        jp (iy)
+TEND:   jp (iy)
 
 ; ! - store the word at NOS to the address at TOS
 ; ( addr data -- )
@@ -578,12 +581,14 @@ WOUT:   jp (iy)
 STRLIT: dw $+2 ; *[
         ld a,(bc)
         ld d,a
+        and a
+        jr z,SLEND
 SLLOOP: inc bc
         ld a,(bc)
         call _ECHO
         dec d
         jr nz,SLLOOP
-        inc bc
+SLEND:  inc bc
         jp (iy)
 
         db 1,'+',0,0 ; +
