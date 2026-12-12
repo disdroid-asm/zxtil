@@ -263,13 +263,12 @@ NUMBER: dw $+2
         inc hl
         ld a,(hl)
         cp 0x2d ; '-'
+        ld a,0
         jr nz,SKIPSAV
-        xor a
         dec a
         dec b
         inc hl
 SKIPSAV: 
-        xor a
         ex af,af'
         ld de,0
         push de
@@ -314,7 +313,9 @@ SKPADD: djnz MLOOP
         ex af,af'
         and a
         jr z,NDONE
-        sub hl,de
+        ld hl,0
+        sbc hl,de
+        ex de,hl
 NDONE:  push de
         scf
         push af
@@ -540,6 +541,7 @@ _LEAVE: dw $+2
         jp (iy)
 
 _LOOP:  dw $+2
+        ld de,1
 _LOOP_: ld l,(ix+0)
         ld h,(ix+1)
         add hl,de           ; index += increment
@@ -1666,12 +1668,13 @@ LINK = $-6
 SINGLE: dw $+2
         pop hl
         push hl
-        ld l,h
-        ld a,h
-        and a
-        jr z,SINOUT
-        inc hl
-SINOUT: push hl
+        ld a,l
+        rla
+        sbc a,a
+        xor h
+        ld l,a
+        ld h,0
+        push hl        
         jp (iy)
 
         db 5,'S','P','A' ; SPACE
