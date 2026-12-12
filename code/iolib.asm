@@ -142,13 +142,19 @@ _KEY:   exx
 
 ; Clear the screen
 _CLEARSCRN:
-        exx
+        push af
+        push bc
+        push de
+        push hl
         ld hl,0x4000
         call Clear_Screen_Fast
-        ld a,0
+        xor a
         ld (CURSORX),a
         ld (CURSORY),a
-        exx
+        pop hl
+        pop de
+        pop bc
+        pop af
         ret
 
 
