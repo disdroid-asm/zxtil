@@ -61,6 +61,9 @@ _CRLF:  ld a,0
         ret
 CRNL:   ld a,0
         ld (CURSORY),a
+        di
+        call _CLEARSCRN
+        ei
         ret
 
 ; Move the cursor back one space, stopping at the beginning of the line.
@@ -68,14 +71,20 @@ BACKSPACE:
         push af
         call _CURSORBL
         ld a,(CURSORX)
+        and a
+        jr z,BSWRAP
         dec a
-        cp 32
-        jr c,BACKSPACE1
-        inc a
-BACKSPACE1:
         ld (CURSORX),a
-        ;call _CURSOR
-        pop af
+        jr BSDONE
+BSWRAP: ld a,31
+        ld (CURSORX),a
+        ld a,(CURSORY)
+        and a
+        jr z,BSUP
+        ld a,22
+BSUP:   dec a
+        ld (CURSORY),a
+BSDONE: pop af
         ret
 
 ; Display the cursor.

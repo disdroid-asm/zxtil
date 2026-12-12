@@ -133,16 +133,16 @@ IZERO:  ld l,0
 INKEY:  call _CURSOR
         call _KEY
         cp LINEDEL
-        ;jr nz,TSTBS
-        ;call _ECHO
-        ;jp ISTART
         jr z,ISTART
 TSTBS:  cp BACKSP
         jr nz,TSTCR
+        ld a,l
+        and a
+        jp z,INKEY
         call BACKSPACE
         dec l
-        jp m,IZERO
         ld (hl),0x20
+        jp INKEY
 ISSUE:  call _ECHO
         jp INKEY
 TSTCR:  cp CR
@@ -158,10 +158,7 @@ SAVEIT: ld (hl),a
 NOTLC:  inc l
         jr ISSUE
 IEND:   dec l
-        ld c,a
-        ld a,BACKSP
-        call _ECHO
-        ld a,c
+        call BACKSPACE
         jr SAVEIT
 LAST1:  ld a,0x20
         call _ECHO
@@ -1284,11 +1281,7 @@ DDMOV1: ld d,a            ; D = abs(high byte)
         ld a,e
         and a
         jp p,DDMOV2
-        cpl
-        ld hl,0
-        sbc hl,bc
-        jp nz,DDMOV2
-        inc a
+        neg
 DDMOV2: ld e,a
         call UDSLASH
         call OSIGN
