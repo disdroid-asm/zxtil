@@ -391,7 +391,10 @@ STARHASH:
 _PLUSLOOP:
         dw $+2
         pop de
-        jp _LOOP_
+        bit 7,d
+        jp z,_LOOP_
+        ld de,PLMSG
+        jp PATCH
 
         db 1,'*',0,0 ; *
         dw LINK
@@ -1764,6 +1767,7 @@ SRTMSG  db 14,'ZXTIL Starting'
 QMSG    db 1,'?'
 OKMSG   db 2,'OK'
 STKMSG  db 5,'STACK'
+PLMSG   db 9,'+LOOP NEG'
 
         align 256
 LBUFFER .128 db 0
